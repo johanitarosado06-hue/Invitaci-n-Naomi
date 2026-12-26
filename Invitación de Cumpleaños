@@ -1,0 +1,101 @@
+from pathlib import Path
+import zipfile, os, textwrap
+
+base = Path("/mnt/data/invitacion_naomi")
+base.mkdir(exist_ok=True)
+html = r'''<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8b9d5">
+<title>Naomi te invita</title>
+<style>
+:root{--pink:#f7a9cd;--deep:#c94e91;--cream:#fff8fc;--gold:#e8c46c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,serif;color:#79365b;background:radial-gradient(circle at 20% 15%,#fff 0 3px,transparent 4px),linear-gradient(145deg,#ffeaf4,#f9c6df 55%,#fff5fa);overflow-x:hidden}
+.wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.card{width:min(100%,480px);text-align:center;position:relative;padding:28px 22px 32px;background:#fff9fcdd;border:2px solid #f1c3d7;border-radius:28px;box-shadow:0 18px 55px #b84c8130;overflow:hidden}
+.sparkle{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1.5px,transparent 2px);background-size:35px 35px;opacity:.55;animation:twinkle 3s infinite alternate}
+@keyframes twinkle{to{opacity:.18;transform:translateY(-5px)}}
+h1{font-size:clamp(2rem,9vw,3rem);color:var(--deep);margin:12px 0;text-shadow:2px 2px #ffe0ee}
+.kicker{letter-spacing:3px;text-transform:uppercase;font: bold 11px Arial,sans-serif;color:#b75b88}
+p{line-height:1.55}
+.envelope-area{position:relative;z-index:1;margin:28px auto 18px;width:220px;height:150px;cursor:pointer;perspective:800px}
+.envelope{position:absolute;inset:0;background:#f5a9cd;border-radius:12px;box-shadow:0 10px 25px #b64c8033}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(140deg,transparent 49%,#e986b5 50%),linear-gradient(220deg,transparent 49%,#fbd0e4 50%);clip-path:polygon(0 0,100% 0,50% 65%);border-radius:12px}
+.flap{position:absolute;top:0;left:0;width:100%;height:75%;background:#f9c3dc;clip-path:polygon(0 0,100% 0,50% 78%);transform-origin:top;transition:transform .9s;z-index:3}
+.seal{position:absolute;z-index:4;left:50%;top:56%;transform:translate(-50%,-50%);font-size:34px}
+.letter{display:none;position:relative;z-index:2;background:#fff;padding:22px 17px;border-radius:18px;border:1px solid #f0c5d9;animation:rise 1s ease}
+@keyframes rise{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+.open .flap{transform:rotateX(180deg)}
+.open .letter{display:block}
+.open .envelope-area{height:28px;margin:8px auto}
+.open .envelope{display:none}
+.btn{display:inline-block;margin:8px 4px;padding:12px 18px;border-radius:999px;background:var(--deep);color:white;text-decoration:none;font:bold 13px Arial,sans-serif;border:0;box-shadow:0 5px 14px #c94e9140}
+.btn.light{background:#fff;color:var(--deep);border:1px solid #e7a9c7}
+.details{background:#fff2f8;border-radius:18px;padding:14px;margin:16px 0}
+.small{font:12px Arial,sans-serif;color:#a45b7e}
+.hearts{font-size:22px;letter-spacing:8px;margin:8px}
+footer{margin-top:20px;font:11px Arial,sans-serif;color:#ad6b8d}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main class="card" id="card">
+<div class="sparkle"></div>
+<div class="kicker">Una invitación especial</div>
+<h1>¡Hola, soy Naomi!</h1>
+<p>Quiero invitarte a celebrar conmigo un día muy especial.</p>
+<div class="hearts">♡ ✨ ♡</div>
+<div class="envelope-area" id="open" role="button" tabindex="0" aria-label="Abrir invitación">
+<div class="envelope"><div class="flap"></div><div class="seal">💗</div></div>
+</div>
+<div class="small" id="hint">Toca el sobre para abrir tu invitación</div>
+<section class="letter" id="letter">
+<div class="hearts">🎀 ✨ 🌸</div>
+<div class="kicker">¡Celebra conmigo!</div>
+<h1>NAOMI</h1>
+<p>¡Me encantaría que me acompañaras!</p>
+<div class="details">
+<p><strong>📅 5 de febrero de 2027</strong></p>
+<p><strong>🕔 5:00 de la tarde</strong></p>
+<p><strong>📍 Calle Benito Juárez<br>Tlacuilolapan, Moloacán, Veracruz</strong></p>
+</div>
+<a class="btn" href="https://maps.app.goo.gl/WSS8M3qa9yM7Ppes7?g_st=ac" target="_blank" rel="noopener">Cómo llegar</a>
+<a class="btn light" href="https://www.youtube.com/results?search_query=Lara+Campos+REN%C3%89" target="_blank" rel="noopener">Buscar canción «RENÉ»</a>
+<p class="small">La música se puede reproducir al abrir el enlace de la canción. Para insertar audio directamente, se necesita un enlace oficial autorizado.</p>
+<div class="hearts">💗 💗 💗</div>
+<p><strong>¡No faltes, te espero con mucho cariño!</strong></p>
+</section>
+<footer>Con cariño, Naomi ♡</footer>
+</main>
+</div>
+<script>
+const card=document.getElementById('card'), open=document.getElementById('open'), hint=document.getElementById('hint');
+function reveal(){card.classList.add('open');hint.style.display='none';}
+open.addEventListener('click',reveal);
+open.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal();}});
+</script>
+</body>
+</html>'''
+(base/"index.html").write_text(html, encoding="utf-8")
+readme = """INVITACIÓN DIGITAL DE NAOMI
+
+Incluye:
+- index.html: página animada con sobre interactivo.
+- Botón para abrir la ubicación compartida.
+- Botón para buscar la canción RENÉ de Lara Campos.
+
+IMPORTANTE:
+1. Esta carpeta todavía debe publicarse en un servicio de alojamiento web para obtener una dirección pública.
+2. El código QR definitivo se crea DESPUÉS de publicar la página, usando esa dirección pública.
+3. El botón de música abre una búsqueda de la canción; no reproduce audio automáticamente ni incluye una copia protegida.
+4. Antes de compartir, revisa que el nombre completo esté escrito exactamente como deseas.
+"""
+(base/"LEEME.txt").write_text(readme, encoding="utf-8")
+zip_path="/mnt/data/invitacion_naomi_archivos.zip"
+with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
+    for p in base.iterdir():
+        z.write(p, arcname=p.name)
+print("Archivos creados:", zip_path, "y", base/"index.html")
